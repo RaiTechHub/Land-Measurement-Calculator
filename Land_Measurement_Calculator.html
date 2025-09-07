@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Land Measurement Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4caf50;
+            --secondary-color: #45a049;
+            --accent-color: #2e7d32;
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        .dark-mode {
+            --primary-color: #66bb6a;
+            --secondary-color: #388e3c;
+            --accent-color: #81c784;
+            --text-color: #e0e0e0;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .shape-selector {
+            margin-bottom: 20px;
+        }
+
+        .shape-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .shape-option {
+            text-align: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shape-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .shape-option.active {
+            border-color: var(--primary-color);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .shape-option i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-card {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: var(--border-radius);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .history-section {
+            display: none;
+        }
+
+        .history-list {
+            list-style-type: none;
+        }
+
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .mode-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 25px;
+            }
+            
+            .result-section {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 767px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .shape-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .coordinate-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .remove-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .polygon-controls {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Land Measurement Calculator</h1>
+            <p class="description">Calculate land area in Square Feet, Marlas, and Kanals</p>
+        </header>
+
+        <div class="card shape-selector">
+            <h2>Select Shape</h2>
+            <div class="shape-options">
+                <div class="shape-option active" data-shape="rectangle">
+                    <i class="fas fa-square"></i>
+                    <p>Rectangle/Square</p>
+                </div>
+                <div class="shape-option" data-shape="triangle">
+                    <i class="fas fa-play"></i>
+                    <p>Triangle</p>
+                </div>
+                <div class="shape-option" data-shape="circle">
+                    <i class="fas fa-circle"></i>
+                    <p>Circle</p>
+                </div>
+                <div class="shape-option" data-shape="trapezium">
+                    <i class="fas fa-shapes"></i>
+                    <p>Trapezium</p>
+                </div>
+                <div class="shape-option" data-shape="polygon">
+                    <i class="fas fa-draw-polygon"></i>
+                    <p>Custom Polygon</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card input-section">
+                <h2>Enter Dimensions</h2>
+                <div id="input-fields">
+                    <!-- Rectangle inputs -->
+                    <div class="input-group">
+                        <label for="length">Length (ft)</label>
+                        <input type="number" id="length" placeholder="Enter length" min="0" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="width">Width (ft)</label>
+                        <input type="number" id="width" placeholder="Enter width" min="0" step="0.01">
+                    </div>
+                </div>
+                
+                <button id="calculate-btn" class="btn">Calculate Area</button>
+            </div>
+
+            <div class="card result-section" id="result-section">
+                <h2>Calculation Results</h2>
+                <div class="result-card">
+                    <p class="result-title">Total Area</p>
+                    <p class="result-value" id="area-sqft">0 sq ft</p>
+                </div>
+                <div class="result-card">
+                    <p class="result-title">Marlas</p>
+                    <p class="result-value" id="area-marla">0 Marlas</p>
+                </div>
+                <div class="result-card">
+                    <p class="result-title">Kanals</p>
+                    <p class="result-value" id="area-kanal">0 Kanals</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-section" id="history-section">
+            <h2>Calculation History</h2>
+            <ul class="history-list" id="history-list">
+                <!-- History items will be added here dynamically -->
+            </ul>
+        </div>
+
+        <div class="action-buttons">
+            <button id="reset-btn" class="btn btn-secondary">Reset</button>
+            <button id="history-btn" class="btn">Show History</button>
+            <button id="print-btn" class="btn">Print Results</button>
+        </div>
+    </div>
+
+    <div class="mode-toggle" id="mode-toggle">
+        <i class="fas fa-moon"></i>
+    </div>
+
+    <script>
+        // DOM Elements
+        const shapeOptions = document.querySelectorAll('.shape-option');
+        const inputFields = document.getElementById('input-fields');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultSection = document.getElementById('result-section');
+        const areaSqft = document.getElementById('area-sqft');
+        const areaMarla = document.getElementById('area-marla');
+        const areaKanal = document.getElementById('area-kanal');
+        const resetBtn = document.getElementById('reset-btn');
+        const historyBtn = document.getElementById('history-btn');
+        const historySection = document.getElementById('history-section');
+        const historyList = document.getElementById('history-list');
+        const printBtn = document.getElementById('print-btn');
+        const modeToggle = document.getElementById('mode-toggle');
+
+        // Constants
+        const MARLA_TO_SQFT = 272;
+        const KANAL_TO_MARLA = 20;
+        const KANAL_TO_SQFT = KANAL_TO_MARLA * MARLA_TO_SQFT;
+
+        // Current state
+        let currentShape = 'rectangle';
+        let calculationHistory = [];
+
+        // Event Listeners
+        shapeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                shapeOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                currentShape = option.dataset.shape;
+                updateInputFields();
+            });
+        });
+
+        calculateBtn.addEventListener('click', calculateArea);
+        resetBtn.addEventListener('click', resetCalculator);
+        historyBtn.addEventListener('click', toggleHistory);
+        printBtn.addEventListener('click', printResults);
+        modeToggle.addEventListener('click', toggleDarkMode);
+
+        // Functions
+        function updateInputFields() {
+            inputFields.innerHTML = '';
+            
+            switch(currentShape) {
+                case 'rectangle':
+                    inputFields.innerHTML = `
+                        <div class="input-group">
+                            <label for="length">Length (ft)</label>
+                            <input type="number" id="length" placeholder="Enter length" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="width">Width (ft)</label>
+                            <input type="number" id="width" placeholder="Enter width" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                    
+                case 'triangle':
+                    inputFields.innerHTML = `
+                        <div class="input-group">
+                            <label for="triangle-method">Calculation Method</label>
+                            <select id="triangle-method">
+                                <option value="base-height">Base and Height</option>
+                                <option value="three-sides">Three Sides (Heron's Formula)</option>
+                            </select>
+                        </div>
+                        <div class="input-group" id="base-height-inputs">
+                            <label for="base">Base (ft)</label>
+                            <input type="number" id="base" placeholder="Enter base" min="0" step="0.01">
+                        </div>
+                        <div class="input-group" id="base-height-inputs2">
+                            <label for="height">Height (ft)</label>
+                            <input type="number" id="height" placeholder="Enter height" min="0" step="0.01">
+                        </div>
+                        <div class="input-group" id="three-sides-inputs" style="display: none;">
+                            <label for="side1">Side 1 (ft)</label>
+                            <input type="number" id="side1" placeholder="Enter side 1" min="0" step="0.01">
+                        </div>
+                        <div class="input-group" id="three-sides-inputs2" style="display: none;">
+                            <label for="side2">Side 2 (ft)</label>
+                            <input type="number" id="side2" placeholder="Enter side 2" min="0" step="0.01">
+                        </div>
+                        <div class="input-group" id="three-sides-inputs3" style="display: none;">
+                            <label for="side3">Side 3 (ft)</label>
+                            <input type="number" id="side3" placeholder="Enter side 3" min="0" step="0.01">
+                        </div>
+                    `;
+                    
+                    document.getElementById('triangle-method').addEventListener('change', function() {
+                        const method = this.value;
+                        if (method === 'base-height') {
+                            document.getElementById('base-height-inputs').style.display = 'block';
+                            document.getElementById('base-height-inputs2').style.display = 'block';
+                            document.getElementById('three-sides-inputs').style.display = 'none';
+                            document.getElementById('three-sides-inputs2').style.display = 'none';
+                            document.getElementById('three-sides-inputs3').style.display = 'none';
+                        } else {
+                            document.getElementById('base-height-inputs').style.display = 'none';
+                            document.getElementById('base-height-inputs2').style.display = 'none';
+                            document.getElementById('three-sides-inputs').style.display = 'block';
+                            document.getElementById('three-sides-inputs2').style.display = 'block';
+                            document.getElementById('three-sides-inputs3').style.display = 'block';
+                        }
+                    });
+                    break;
+                    
+                case 'circle':
+                    inputFields.innerHTML = `
+                        <div class="input-group">
+                            <label for="circle-method">Input Type</label>
+                            <select id="circle-method">
+                                <option value="radius">Radius</option>
+                                <option value="diameter">Diameter</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="radius" id="circle-label">Radius (ft)</label>
+                            <input type="number" id="radius" placeholder="Enter radius" min="0" step="0.01">
+                        </div>
+                    `;
+                    
+                    document.getElementById('circle-method').addEventListener('change', function() {
+                        const method = this.value;
+                        document.getElementById('circle-label').textContent = 
+                            method === 'radius' ? 'Radius (ft)' : 'Diameter (ft)';
+                    });
+                    break;
+                    
+                case 'trapezium':
+                    inputFields.innerHTML = `
+                        <div class="input-group">
+                            <label for="side-a">Parallel Side A (ft)</label>
+                            <input type="number" id="side-a" placeholder="Enter side A" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="side-b">Parallel Side B (ft)</label>
+                            <input type="number" id="side-b" placeholder="Enter side B" min="0" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label for="trapezium-height">Height (ft)</label>
+                            <input type="number" id="trapezium-height" placeholder="Enter height" min="0" step="0.01">
+                        </div>
+                    `;
+                    break;
+                    
+                case 'polygon':
+                    inputFields.innerHTML = `
+                        <div id="coordinate-inputs">
+                            <div class="coordinate-inputs">
+                                <div class="input-group">
+                                    <label>X1</label>
+                                    <input type="number" class="coord-x" placeholder="X coordinate" step="0.01">
+                                </div>
+                                <div class="input-group">
+                                    <label>Y1</label>
+                                    <input type="number" class="coord-y" placeholder="Y coordinate" step="0.01">
+                                </div>
+                                <button class="remove-btn" style="display: none;"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="coordinate-inputs">
+                                <div class="input-group">
+                                    <label>X2</label>
+                                    <input type="number" class="coord-x" placeholder="X coordinate" step="0.01">
+                                </div>
+                                <div class="input-group">
+                                    <label>Y2</label>
+                                    <input type="number" class="coord-y" placeholder="Y coordinate" step="0.01">
+                                </div>
+                                <button class="remove-btn" style="display: none;"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="coordinate-inputs">
+                                <div class="input-group">
+                                    <label>X3</label>
+                                    <input type="number" class="coord-x" placeholder="X coordinate" step="0.01">
+                                </div>
+                                <div class="input-group">
+                                    <label>Y3</label>
+                                    <input type="number" class="coord-y" placeholder="Y coordinate" step="0.01">
+                                </div>
+                                <button class="remove-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <div class="polygon-controls">
+                            <button id="add-coordinate" class="btn"><i class="fas fa-plus"></i> Add Point</button>
+                        </div>
+                    `;
+                    
+                    // Add event listeners for polygon inputs
+                    document.getElementById('add-coordinate').addEventListener('click', addCoordinateInput);
+                    document.querySelectorAll('.remove-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            if (document.querySelectorAll('.coordinate-inputs').length > 3) {
+                                this.parentElement.remove();
+                            }
+                        });
+                    });
+                    break;
+            }
+        }
+
+        function addCoordinateInput() {
+            const coordinateInputs = document.getElementById('coordinate-inputs');
+            const count = coordinateInputs.children.length + 1;
+            const newInput = document.createElement('div');
+            newInput.className = 'coordinate-inputs';
+            newInput.innerHTML = `
+                <div class="input-group">
+                    <label>X${count}</label>
+                    <input type="number" class="coord-x" placeholder="X coordinate" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Y${count}</label>
+                    <input type="number" class="coord-y" placeholder="Y coordinate" step="0.01">
+                </div>
+                <button class="remove-btn"><i class="fas fa-times"></i></button>
+            `;
+            coordinateInputs.appendChild(newInput);
+            
+            // Add event listener to the remove button
+            newInput.querySelector('.remove-btn').addEventListener('click', function() {
+                if (document.querySelectorAll('.coordinate-inputs').length > 3) {
+                    this.parentElement.remove();
+                }
+            });
+        }
+
+        function calculateArea() {
+            let area = 0;
+            
+            try {
+                switch(currentShape) {
+                    case 'rectangle':
+                        const length = parseFloat(document.getElementById('length').value);
+                        const width = parseFloat(document.getElementById('width').value);
+                        
+                        if (isNaN(length) || isNaN(width) || length <= 0 || width <= 0) {
+                            throw new Error('Please enter valid positive numbers for length and width.');
+                        }
+                        
+                        area = length * width;
+                        break;
+                        
+                    case 'triangle':
+                        const method = document.getElementById('triangle-method').value;
+                        
+                        if (method === 'base-height') {
+                            const base = parseFloat(document.getElementById('base').value);
+                            const height = parseFloat(document.getElementById('height').value);
+                            
+                            if (isNaN(base) || isNaN(height) || base <= 0 || height <= 0) {
+                                throw new Error('Please enter valid positive numbers for base and height.');
+                            }
+                            
+                            area = 0.5 * base * height;
+                        } else {
+                            const side1 = parseFloat(document.getElementById('side1').value);
+                            const side2 = parseFloat(document.getElementById('side2').value);
+                            const side3 = parseFloat(document.getElementById('side3').value);
+                            
+                            if (isNaN(side1) || isNaN(side2) || isNaN(side3) || 
+                                side1 <= 0 || side2 <= 0 || side3 <= 0) {
+                                throw new Error('Please enter valid positive numbers for all three sides.');
+                            }
+                            
+                            // Check triangle inequality
+                            if (side1 + side2 <= side3 || side1 + side3 <= side2 || side2 + side3 <= side1) {
+                                throw new Error('These side lengths cannot form a triangle. The sum of any two sides must be greater than the third side.');
+                            }
+                            
+                            // Heron's formula
+                            const s = (side1 + side2 + side3) / 2;
+                            area = Math.sqrt(s * (s - side1) * (s - side2) * (s - side3));
+                        }
+                        break;
+                        
+                    case 'circle':
+                        const circleMethod = document.getElementById('circle-method').value;
+                        let radius = parseFloat(document.getElementById('radius').value);
+                        
+                        if (isNaN(radius) || radius <= 0) {
+                            throw new Error('Please enter a valid positive number for radius/diameter.');
+                        }
+                        
+                        if (circleMethod === 'diameter') {
+                            radius = radius / 2;
+                        }
+                        
+                        area = Math.PI * radius * radius;
+                        break;
+                        
+                    case 'trapezium':
+                        const sideA = parseFloat(document.getElementById('side-a').value);
+                        const sideB = parseFloat(document.getElementById('side-b').value);
+                        const height = parseFloat(document.getElementById('trapezium-height').value);
+                        
+                        if (isNaN(sideA) || isNaN(sideB) || isNaN(height) || 
+                            sideA <= 0 || sideB <= 0 || height <= 0) {
+                            throw new Error('Please enter valid positive numbers for both sides and height.');
+                        }
+                        
+                        area = 0.5 * (sideA + sideB) * height;
+                        break;
+                        
+                    case 'polygon':
+                        const xInputs = document.querySelectorAll('.coord-x');
+                        const yInputs = document.querySelectorAll('.coord-y');
+                        
+                        if (xInputs.length < 3) {
+                            throw new Error('A polygon must have at least 3 points.');
+                        }
+                        
+                        const points = [];
+                        for (let i = 0; i < xInputs.length; i++) {
+                            const x = parseFloat(xInputs[i].value);
+                            const y = parseFloat(yInputs[i].value);
+                            
+                            if (isNaN(x) || isNaN(y)) {
+                                throw new Error('Please enter valid numbers for all coordinates.');
+                            }
+                            
+                            points.push({ x, y });
+                        }
+                        
+                        // Shoelace formula
+                        let shoelace1 = 0;
+                        let shoelace2 = 0;
+                        
+                        for (let i = 0; i < points.length; i++) {
+                            const j = (i + 1) % points.length;
+                            shoelace1 += points[i].x * points[j].y;
+                            shoelace2 += points[j].x * points[i].y;
+                        }
+                        
+                        area = Math.abs(shoelace1 - shoelace2) / 2;
+                        break;
+                }
+                
+                if (area <= 0) {
+                    throw new Error('Calculated area is invalid. Please check your inputs.');
+                }
+                
+                // Convert and display results
+                displayResults(area);
+                
+                // Add to history
+                addToHistory(area);
+                
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function displayResults(areaSqFt) {
+            const marlas = areaSqFt / MARLA_TO_SQFT;
+            const kanals = marlas / KANAL_TO_MARLA;
+            
+            areaSqft.textContent = `${areaSqFt.toFixed(2)} sq ft`;
+            areaMarla.textContent = `${marlas.toFixed(2)} Marlas (${Math.round(marlas)} Marlas approx)`;
+            areaKanal.textContent = `${kanals.toFixed(3)} Kanals (${Math.round(kanals * 100) / 100} Kanals approx)`;
+            
+            resultSection.style.display = 'block';
+        }
+
+        function addToHistory(areaSqFt) {
+            const marlas = areaSqFt / MARLA_TO_SQFT;
+            const kanals = marlas / KANAL_TO_MARLA;
+            
+            const historyItem = {
+                shape: currentShape,
+                areaSqFt,
+                marlas,
+                kanals,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            calculationHistory.unshift(historyItem);
+            if (calculationHistory.length > 5) {
+                calculationHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            calculationHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'history-item';
+                li.innerHTML = `
+                    <div>
+                        <strong>${item.shape.charAt(0).toUpperCase() + item.shape.slice(1)}</strong>
+                        <div>${item.areaSqFt.toFixed(2)} sq ft</div>
+                        <small>${item.timestamp}</small>
+                    </div>
+                    <div>
+                        ${item.marlas.toFixed(2)} Marlas<br>
+                        ${item.kanals.toFixed(3)} Kanals
+                    </div>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+
+        function resetCalculator() {
+            inputFields.innerHTML = '';
+            resultSection.style.display = 'none';
+            historySection.style.display = 'none';
+            updateInputFields();
+        }
+
+        function toggleHistory() {
+            if (historySection.style.display === 'block') {
+                historySection.style.display = 'none';
+                historyBtn.textContent = 'Show History';
+            } else {
+                historySection.style.display = 'block';
+                historyBtn.textContent = 'Hide History';
+                updateHistoryDisplay();
+            }
+        }
+
+        function printResults() {
+            const printContent = `
+                <h1>Land Measurement Calculator Results</h1>
+                <h2>Shape: ${currentShape}</h2>
+                <p><strong>Area:</strong> ${areaSqft.textContent}</p>
+                <p><strong>Marlas:</strong> ${areaMarla.textContent}</p>
+                <p><strong>Kanals:</strong> ${areaKanal.textContent}</p>
+                <p><em>Calculated on: ${new Date().toLocaleString()}</em></p>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Print Results</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h1 { color: #4caf50; }
+                        </style>
+                    </head>
+                    <body>
+                        ${printContent}
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const icon = modeToggle.querySelector('i');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // Initialize
+        updateInputFields();
+    </script>
+</body>
+</html>
